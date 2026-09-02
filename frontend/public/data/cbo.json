@@ -1,5 +1,5 @@
 {
- "geradoEm": "2026-07-14",
+ "geradoEm": "2026-09-02",
  "fonte": "Ministério do Trabalho e Emprego — CBO 2002 (CSV de ocupações em gov.br/trabalho-e-emprego + consulta ao vivo em cbo.mte.gov.br, aba \"Características de Trabalho\" de cada família)",
  "ocupacoes": [
   {
@@ -850,6 +850,11 @@
   {
    "codigo": "142355",
    "titulo": "Analista de e-commerce",
+   "exigeFormacaoProfissional": false
+  },
+  {
+   "codigo": "142365",
+   "titulo": "Analista de experiência do cliente - customer experience",
    "exigeFormacaoProfissional": false
   },
   {
@@ -1770,6 +1775,11 @@
   {
    "codigo": "214945",
    "titulo": "Engenheiro de logistica",
+   "exigeFormacaoProfissional": false
+  },
+  {
+   "codigo": "214950",
+   "titulo": "Ergonomista",
    "exigeFormacaoProfissional": false
   },
   {
