@@ -1,13 +1,11 @@
 name: OpenTofu
 
-# Deploy da infra separado do deploy do app: este workflow só roda na branch
-# "infra" — commits do bot do scraper na main não mexem na infraestrutura.
+# Deploy da infra separado do deploy do app: este workflow só roda na branch "infra".
 on:
   push:
     branches: [infra]
     paths:
       - "infra/**"
-      - "scraper/**"
       - ".github/workflows/tofu.yml"
   workflow_dispatch:
 
@@ -23,8 +21,6 @@ jobs:
         working-directory: infra
     env:
       AWS_REGION: ${{ vars.AWS_REGION || 'sa-east-1' }}
-      TF_VAR_github_repo: ${{ github.repository }}
-      TF_VAR_github_pat: ${{ secrets.GH_PAT_CBO_BOT }}
       TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TF_VAR_dominio_site: ${{ vars.DOMINIO_SITE }}
       TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}

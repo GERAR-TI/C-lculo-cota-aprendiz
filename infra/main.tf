@@ -10,10 +10,6 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 4.0"
     }
-    archive = {
-      source  = "hashicorp/archive"
-      version = "~> 2.4"
-    }
   }
 
   # bucket/key/region informados via -backend-config (ver .github/workflows/tofu.yml)
