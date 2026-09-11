@@ -17,6 +17,8 @@ backend/.env
 *.tfplan
 infra/build/
 infra/bootstrap/.terraform.lock.hcl
+backend/build/
+infra/environments/*/.terraform.lock.hcl
 
 # Diversos
 .DS_Store

@@ -1,19 +1,47 @@
-"""Sessão de banco local (SQLAlchemy + psycopg), usada nas Fases 0-1.
+"""Sessão de banco: psycopg local (Fases 0-1) ou RDS Data API (Fase 2+).
 
-Na Fase 2 (infra AWS), a Lambda de API troca esta implementação por uma
-baseada em RDS Data API (evita pool de conexões TCP concorrente vindo de
-Lambda) — a interface `obter_sessao` é o que o resto do app depende, não os
-detalhes de como a sessão é aberta.
+A Lambda de API nunca entra na VPC do Aurora (ver `infra/modules/aurora`) —
+isso é o que evita precisar de NAT Gateway, o maior custo fixo de um setup
+serverless de baixo tráfego. Sem estar na VPC, uma conexão TCP direta
+(psycopg) para o Aurora é impossível; em homolog/prod o SQLAlchemy conecta
+via `aurora-data-api` (dialeto `postgresql+auroradataapi`), que fala com o
+Aurora por chamada HTTPS assinada por IAM, não por socket TCP.
+
+`obter_sessao` é a única interface que o resto do app depende — os módulos
+de domínio não sabem (nem devem saber) qual das duas implementações está
+ativa.
 """
 
 from collections.abc import Iterator
+from urllib.parse import quote_plus
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config.settings import settings
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+
+def _construir_engine() -> Engine:
+    if settings.ambiente == "local":
+        return create_engine(settings.database_url, pool_pre_ping=True)
+
+    if not settings.aurora_cluster_arn or not settings.aurora_secret_arn:
+        raise RuntimeError(
+            "COTA_AURORA_CLUSTER_ARN e COTA_AURORA_SECRET_ARN são obrigatórios "
+            f"fora de ambiente local (ambiente={settings.ambiente!r})"
+        )
+
+    url = (
+        f"postgresql+auroradataapi://:@/{quote_plus(settings.database_name)}"
+        f"?aurora_cluster_arn={quote_plus(settings.aurora_cluster_arn)}"
+        f"&secret_arn={quote_plus(settings.aurora_secret_arn)}"
+    )
+    # Data API não usa conexões TCP persistentes — não há pool a gerenciar.
+    return create_engine(url)
+
+
+engine = _construir_engine()
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 

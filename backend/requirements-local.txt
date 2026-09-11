@@ -1,0 +1,7 @@
+# Só para desenvolvimento local: servidor uvicorn, driver psycopg (conexão
+# direta ao Postgres local) e Alembic (migrações rodam via psycopg, tanto
+# localmente quanto contra homolog/prod — nunca via Data API).
+-r requirements.txt
+uvicorn[standard]==0.34.0
+psycopg[binary]==3.2.3
+alembic==1.14.0
