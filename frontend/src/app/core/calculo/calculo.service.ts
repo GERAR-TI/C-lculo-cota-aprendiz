@@ -126,7 +126,11 @@ export class CalculoService {
       return { ...comum, entraNaBase: false, motivo: motivoDoVinculo };
     }
     if (!encontrado) {
-      return { ...comum, entraNaBase: false, motivo: 'CBO não encontrado na base oficial — confira o código' };
+      return {
+        ...comum,
+        entraNaBase: false,
+        motivo: 'CBO não encontrado na base oficial — confira o código',
+      };
     }
 
     const classificacao = this.cbo.classificar(codigo);
@@ -142,7 +146,12 @@ export class CalculoService {
           motivo: 'Incluído manualmente (apesar de a CBO não exigir formação profissional)',
         };
       }
-      return { ...comum, entraNaBase: false, podeIncluirManualmente: true, motivo: classificacao.motivo };
+      return {
+        ...comum,
+        entraNaBase: false,
+        podeIncluirManualmente: true,
+        motivo: classificacao.motivo,
+      };
     }
     if (override === false) {
       return {
@@ -153,7 +162,12 @@ export class CalculoService {
         motivo: 'Excluído manualmente da base de cálculo',
       };
     }
-    return { ...comum, entraNaBase: true, podeExcluirManualmente: true, motivo: classificacao.motivo };
+    return {
+      ...comum,
+      entraNaBase: true,
+      podeExcluirManualmente: true,
+      motivo: classificacao.motivo,
+    };
   }
 
   private consolidar(itens: ItemResultado[], cnpj: string): ResultadoCalculo {

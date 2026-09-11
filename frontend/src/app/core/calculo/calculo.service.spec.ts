@@ -128,8 +128,14 @@ describe('CalculoService', () => {
 
   it('calcula a cota por estabelecimento (CNPJ), não pelo total', async () => {
     const grupos = [
-      { cnpj: '11.111.111/0001-11', linhas: [{ cbo: '411010', tipo: 'CLT' as const, quantidade: 7 }] },
-      { cnpj: '11.111.111/0002-22', linhas: [{ cbo: '514320', tipo: 'CLT' as const, quantidade: 6 }] },
+      {
+        cnpj: '11.111.111/0001-11',
+        linhas: [{ cbo: '411010', tipo: 'CLT' as const, quantidade: 7 }],
+      },
+      {
+        cnpj: '11.111.111/0002-22',
+        linhas: [{ cbo: '514320', tipo: 'CLT' as const, quantidade: 6 }],
+      },
     ];
     const resultados = await servico.calcularGrupos(grupos);
     expect(resultados.length).toBe(2);
@@ -221,10 +227,8 @@ describe('CalculoService', () => {
 
   it('reporta progresso até 100', async () => {
     const percentuais: number[] = [];
-    await servico.calcular(
-      [{ cbo: '411010', tipo: 'CLT', quantidade: 10 }],
-      new Map(),
-      (p) => percentuais.push(p),
+    await servico.calcular([{ cbo: '411010', tipo: 'CLT', quantidade: 10 }], new Map(), (p) =>
+      percentuais.push(p),
     );
     expect(percentuais.at(-1)).toBe(100);
   });

@@ -17,14 +17,21 @@
       <mat-icon matPrefix>search</mat-icon>
     </mat-form-field>
 
-    <button matButton="outlined" class="botao-adicionar" type="button" (click)="abrirFormAdicionar()">
+    <button
+      matButton="outlined"
+      class="botao-adicionar"
+      type="button"
+      (click)="abrirFormAdicionar()"
+    >
       <mat-icon>add</mat-icon>
       Adicionar ocupação
     </button>
 
     @if (ocupacaoEmForm(); as form) {
       <fieldset class="form-ocupacao">
-        <legend>{{ editandoCodigoOriginal() === null ? 'Nova ocupação' : 'Editar ocupação' }}</legend>
+        <legend>
+          {{ editandoCodigoOriginal() === null ? 'Nova ocupação' : 'Editar ocupação' }}
+        </legend>
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-codigo">
           <mat-label>Código</mat-label>
@@ -42,7 +49,11 @@
 
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-titulo">
           <mat-label>Título</mat-label>
-          <input matInput [ngModel]="form.titulo" (ngModelChange)="ocupacaoEmForm.set({ ...form, titulo: $event })" />
+          <input
+            matInput
+            [ngModel]="form.titulo"
+            (ngModelChange)="ocupacaoEmForm.set({ ...form, titulo: $event })"
+          />
           @if (errosForm().titulo; as erro) {
             <mat-hint class="hint-erro">{{ erro }}</mat-hint>
           }
@@ -118,7 +129,10 @@
       >
         <mat-icon>chevron_left</mat-icon>
       </button>
-      <span>Página {{ paginaClampada() + 1 }} de {{ totalPaginas() }} · {{ filtradas().length }} ocupação(ões)</span>
+      <span
+        >Página {{ paginaClampada() + 1 }} de {{ totalPaginas() }} ·
+        {{ filtradas().length }} ocupação(ões)</span
+      >
       <button
         matIconButton
         type="button"

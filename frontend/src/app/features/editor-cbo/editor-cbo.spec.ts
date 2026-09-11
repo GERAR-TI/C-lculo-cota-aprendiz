@@ -82,7 +82,11 @@ describe('EditorCbo', () => {
     it('adiciona uma ocupação válida ao array local', () => {
       abrir();
       componente.abrirFormAdicionar();
-      componente.ocupacaoEmForm.set({ codigo: '999999', titulo: 'Nova ocupação', exigeFormacaoProfissional: true });
+      componente.ocupacaoEmForm.set({
+        codigo: '999999',
+        titulo: 'Nova ocupação',
+        exigeFormacaoProfissional: true,
+      });
       componente.salvarLinhaDoForm();
       expect(componente.ocupacoesEmEdicao().some((o) => o.codigo === '999999')).toBe(true);
       expect(componente.ocupacaoEmForm()).toBeNull();
@@ -91,7 +95,11 @@ describe('EditorCbo', () => {
     it('rejeita código malformado sem alterar o array', () => {
       abrir();
       componente.abrirFormAdicionar();
-      componente.ocupacaoEmForm.set({ codigo: '123', titulo: 'Inválida', exigeFormacaoProfissional: false });
+      componente.ocupacaoEmForm.set({
+        codigo: '123',
+        titulo: 'Inválida',
+        exigeFormacaoProfissional: false,
+      });
       componente.salvarLinhaDoForm();
       expect(componente.errosForm().codigo).toBeTruthy();
       expect(componente.ocupacoesEmEdicao().length).toBe(30);
@@ -100,7 +108,11 @@ describe('EditorCbo', () => {
     it('rejeita código duplicado', () => {
       abrir();
       componente.abrirFormAdicionar();
-      componente.ocupacaoEmForm.set({ codigo: '100000', titulo: 'Duplicada', exigeFormacaoProfissional: false });
+      componente.ocupacaoEmForm.set({
+        codigo: '100000',
+        titulo: 'Duplicada',
+        exigeFormacaoProfissional: false,
+      });
       componente.salvarLinhaDoForm();
       expect(componente.errosForm().codigo).toBeTruthy();
       expect(componente.ocupacoesEmEdicao().length).toBe(30);
@@ -114,7 +126,9 @@ describe('EditorCbo', () => {
       componente.abrirFormEditar(alvo);
       componente.ocupacaoEmForm.set({ ...alvo, titulo: 'Título atualizado' });
       componente.salvarLinhaDoForm();
-      expect(componente.ocupacoesEmEdicao().find((o) => o.codigo === alvo.codigo)?.titulo).toBe('Título atualizado');
+      expect(componente.ocupacoesEmEdicao().find((o) => o.codigo === alvo.codigo)?.titulo).toBe(
+        'Título atualizado',
+      );
     });
 
     it('rejeita mudar para o código de outra linha existente', () => {
@@ -149,7 +163,11 @@ describe('EditorCbo', () => {
     it('persiste as alterações via cbo.importar() e marca a base como customizada', () => {
       abrir();
       componente.abrirFormAdicionar();
-      componente.ocupacaoEmForm.set({ codigo: '999999', titulo: 'Nova', exigeFormacaoProfissional: true });
+      componente.ocupacaoEmForm.set({
+        codigo: '999999',
+        titulo: 'Nova',
+        exigeFormacaoProfissional: true,
+      });
       componente.salvarLinhaDoForm();
       componente.salvarTudo();
       expect(cbo.customizada()).toBe(true);
@@ -162,7 +180,11 @@ describe('EditorCbo', () => {
     it('descarta o rascunho local sem alterar o CboService', () => {
       abrir();
       componente.abrirFormAdicionar();
-      componente.ocupacaoEmForm.set({ codigo: '999999', titulo: 'Nova', exigeFormacaoProfissional: true });
+      componente.ocupacaoEmForm.set({
+        codigo: '999999',
+        titulo: 'Nova',
+        exigeFormacaoProfissional: true,
+      });
       componente.salvarLinhaDoForm();
       vi.spyOn(window, 'confirm').mockReturnValue(true);
       componente.fecharSemSalvar();

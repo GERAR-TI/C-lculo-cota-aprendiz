@@ -73,9 +73,7 @@ def contar_licencas_ocupadas(sessao: Session, empresa_id: uuid.UUID) -> int:
     ).scalar_one()
 
 
-def reservar_licenca(
-    sessao: Session, empresa_id: uuid.UUID, usuario_id: uuid.UUID | None = None
-) -> Licenca:
+def reservar_licenca(sessao: Session, empresa_id: uuid.UUID, usuario_id: uuid.UUID | None = None) -> Licenca:
     """Cria uma licença ativa para a empresa, checando o limite do plano
     quando o modelo é `per_seat`. Planos `per_usage` sem `limite_licencas`
     não restringem quantidade de usuários."""
@@ -84,9 +82,7 @@ def reservar_licenca(
     if plano is not None and plano.limite_licencas is not None:
         ocupadas = contar_licencas_ocupadas(sessao, empresa_id)
         if usuario_id is not None and ocupadas >= plano.limite_licencas:
-            raise LimiteExcedido(
-                f"Limite de {plano.limite_licencas} licenças atingido para esta empresa"
-            )
+            raise LimiteExcedido(f"Limite de {plano.limite_licencas} licenças atingido para esta empresa")
 
     licenca = Licenca(
         empresa_id=empresa_id,

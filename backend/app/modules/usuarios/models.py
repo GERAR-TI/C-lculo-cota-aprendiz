@@ -14,9 +14,7 @@ class Usuario(Base):
     # Mesmo valor do "sub" do Cognito — não gerado pelo banco.
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
     # NULL só para platform_admin (usuário da plataforma, sem empresa).
-    empresa_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("empresas.id"), nullable=True
-    )
+    empresa_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("empresas.id"), nullable=True)
     cognito_sub: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     nome: Mapped[str] = mapped_column(String(255), nullable=False)

@@ -54,11 +54,15 @@ export class EditorCbo {
     }
     const soDigitos = termo.replace(/\D/g, '');
     return lista.filter(
-      (o) => (soDigitos.length > 0 && o.codigo.startsWith(soDigitos)) || o.titulo.toLowerCase().includes(termo),
+      (o) =>
+        (soDigitos.length > 0 && o.codigo.startsWith(soDigitos)) ||
+        o.titulo.toLowerCase().includes(termo),
     );
   });
 
-  readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.filtradas().length / ITENS_POR_PAGINA)));
+  readonly totalPaginas = computed(() =>
+    Math.max(1, Math.ceil(this.filtradas().length / ITENS_POR_PAGINA)),
+  );
 
   readonly paginaClampada = computed(() => Math.min(this.paginaAtual(), this.totalPaginas() - 1));
 
@@ -115,7 +119,11 @@ export class EditorCbo {
       return;
     }
     const codigoNormalizado = { ...candidato, codigo: candidato.codigo.replace(/\D/g, '') };
-    const erros = validarCampoOcupacao(codigoNormalizado, this.ocupacoesEmEdicao(), this.editandoCodigoOriginal());
+    const erros = validarCampoOcupacao(
+      codigoNormalizado,
+      this.ocupacoesEmEdicao(),
+      this.editandoCodigoOriginal(),
+    );
     this.errosForm.set(erros);
     if (Object.keys(erros).length > 0) {
       return;
@@ -145,7 +153,9 @@ export class EditorCbo {
       fonte: this.cbo.fonte(),
       ocupacoes: this.ocupacoesEmEdicao(),
     });
-    this.aviso.open(`Base CBO atualizada: ${this.ocupacoesEmEdicao().length} ocupações.`, 'OK', { duration: 4000 });
+    this.aviso.open(`Base CBO atualizada: ${this.ocupacoesEmEdicao().length} ocupações.`, 'OK', {
+      duration: 4000,
+    });
     this.editor.fechar();
   }
 

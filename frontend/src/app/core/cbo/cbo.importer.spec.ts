@@ -25,7 +25,13 @@ describe('lerBaseCbo', () => {
       arquivoJson({
         geradoEm: '2026-08-01',
         fonte: 'teste',
-        ocupacoes: [{ codigo: '411010', titulo: 'Assistente administrativo', exigeFormacaoProfissional: true }],
+        ocupacoes: [
+          {
+            codigo: '411010',
+            titulo: 'Assistente administrativo',
+            exigeFormacaoProfissional: true,
+          },
+        ],
       }),
     );
     expect(erros).toEqual([]);
@@ -49,7 +55,8 @@ describe('lerBaseCbo', () => {
   });
 
   it('lê um CSV com as 3 colunas exportadas (CBO;Título;Exige Formação Profissional)', async () => {
-    const csv = 'CBO;Título;Exige Formação Profissional\r\n411010;Assistente administrativo;Sim\r\n212405;Analista de sistemas;Não\r\n';
+    const csv =
+      'CBO;Título;Exige Formação Profissional\r\n411010;Assistente administrativo;Sim\r\n212405;Analista de sistemas;Não\r\n';
     const { base, erros } = await lerBaseCbo(arquivoCsv(csv));
     expect(erros).toEqual([]);
     expect(base?.ocupacoes).toEqual([
@@ -71,14 +78,18 @@ describe('lerBaseCbo', () => {
   });
 
   it('rejeita planilha com cabeçalho não reconhecido', async () => {
-    const arquivo = planilhaXlsx([['A', 'B', 'C'], ['1', '2', '3']]);
+    const arquivo = planilhaXlsx([
+      ['A', 'B', 'C'],
+      ['1', '2', '3'],
+    ]);
     const { base, erros } = await lerBaseCbo(arquivo);
     expect(base).toBeNull();
     expect(erros[0]).toContain('Cabeçalho não reconhecido');
   });
 
   it('rejeita linhas com código fora do padrão de 6 dígitos, mas mantém as válidas', async () => {
-    const csv = 'CBO;Título;Exige Formação Profissional\r\n4110;Código curto demais;Sim\r\n212405;Analista de sistemas;Não\r\n';
+    const csv =
+      'CBO;Título;Exige Formação Profissional\r\n4110;Código curto demais;Sim\r\n212405;Analista de sistemas;Não\r\n';
     const { base, erros } = await lerBaseCbo(arquivoCsv(csv));
     expect(erros.length).toBe(1);
     expect(erros[0]).toContain('inválido');

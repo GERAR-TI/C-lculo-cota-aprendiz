@@ -243,7 +243,9 @@ export class AjudaService {
       clearTimeout(this.temporizador);
       this.temporizador = null;
     }
-    document.querySelectorAll('.ajuda-destaque').forEach((e) => e.classList.remove('ajuda-destaque'));
+    document
+      .querySelectorAll('.ajuda-destaque')
+      .forEach((e) => e.classList.remove('ajuda-destaque'));
     document.querySelectorAll('.ajuda-dica').forEach((e) => e.remove());
   }
 

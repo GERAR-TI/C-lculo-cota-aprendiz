@@ -56,7 +56,9 @@ async function interpretarPlanilha(buffer: ArrayBuffer): Promise<ResultadoImport
   if (colCodigo < 0 || colTitulo < 0 || colExige < 0) {
     return {
       base: null,
-      erros: ['Cabeçalho não reconhecido: são necessárias as colunas CBO, Título e Exige Formação Profissional.'],
+      erros: [
+        'Cabeçalho não reconhecido: são necessárias as colunas CBO, Título e Exige Formação Profissional.',
+      ],
     };
   }
 

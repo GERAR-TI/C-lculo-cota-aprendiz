@@ -62,11 +62,17 @@ export class App {
     try {
       const { sucesso, erros } = await this.baseCbo.importarArquivo(arquivo);
       if (sucesso) {
-        this.aviso.open(`Base CBO customizada carregada: ${this.cbo.totalOcupacoes()} ocupações.`, 'OK', {
-          duration: 4000,
-        });
+        this.aviso.open(
+          `Base CBO customizada carregada: ${this.cbo.totalOcupacoes()} ocupações.`,
+          'OK',
+          {
+            duration: 4000,
+          },
+        );
       } else {
-        this.aviso.open(erros[0] ?? 'Não foi possível importar o arquivo.', 'OK', { duration: 5000 });
+        this.aviso.open(erros[0] ?? 'Não foi possível importar o arquivo.', 'OK', {
+          duration: 5000,
+        });
       }
     } catch (e) {
       this.aviso.open(`Não foi possível ler o arquivo (${e}).`, 'OK', { duration: 5000 });

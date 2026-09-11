@@ -13,10 +13,18 @@ describe('CboService', () => {
       ocupacoes: [
         { codigo: '411010', titulo: 'Assistente administrativo', exigeFormacaoProfissional: true },
         { codigo: '411005', titulo: 'Auxiliar de escritório', exigeFormacaoProfissional: true },
-        { codigo: '212405', titulo: 'Analista de desenvolvimento de sistemas', exigeFormacaoProfissional: false },
+        {
+          codigo: '212405',
+          titulo: 'Analista de desenvolvimento de sistemas',
+          exigeFormacaoProfissional: false,
+        },
         { codigo: '514320', titulo: 'Vendedor', exigeFormacaoProfissional: true },
         { codigo: '992225', titulo: 'Trabalhador de manutenção', exigeFormacaoProfissional: true },
-        { codigo: '010105', titulo: 'Oficial das forças armadas', exigeFormacaoProfissional: false },
+        {
+          codigo: '010105',
+          titulo: 'Oficial das forças armadas',
+          exigeFormacaoProfissional: false,
+        },
         { codigo: '142105', titulo: 'Diretor geral', exigeFormacaoProfissional: false },
         { codigo: '351305', titulo: 'Técnico de nível médio', exigeFormacaoProfissional: false },
         { codigo: '410230', titulo: 'Supervisor de câmbio', exigeFormacaoProfissional: false },
@@ -64,7 +72,9 @@ describe('CboService', () => {
     const baseCustomizada = {
       geradoEm: '2026-08-01',
       fonte: 'Base importada manualmente pelo usuário',
-      ocupacoes: [{ codigo: '999999', titulo: 'Ocupação de teste', exigeFormacaoProfissional: true }],
+      ocupacoes: [
+        { codigo: '999999', titulo: 'Ocupação de teste', exigeFormacaoProfissional: true },
+      ],
     };
 
     it('troca a base ativa e marca como customizada', () => {

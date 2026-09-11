@@ -17,7 +17,11 @@ describe('validarCampoOcupacao()', () => {
   });
 
   it('rejeita código com menos de 6 dígitos', () => {
-    const erros = validarCampoOcupacao({ codigo: '4110', titulo: 'X', exigeFormacaoProfissional: false }, existentes, null);
+    const erros = validarCampoOcupacao(
+      { codigo: '4110', titulo: 'X', exigeFormacaoProfissional: false },
+      existentes,
+      null,
+    );
     expect(erros.codigo).toBeTruthy();
   });
 
@@ -32,11 +36,18 @@ describe('validarCampoOcupacao()', () => {
 
   it('rejeita título vazio ou só espaços', () => {
     expect(
-      validarCampoOcupacao({ codigo: '999999', titulo: '', exigeFormacaoProfissional: false }, existentes, null).titulo,
+      validarCampoOcupacao(
+        { codigo: '999999', titulo: '', exigeFormacaoProfissional: false },
+        existentes,
+        null,
+      ).titulo,
     ).toBeTruthy();
     expect(
-      validarCampoOcupacao({ codigo: '999999', titulo: '   ', exigeFormacaoProfissional: false }, existentes, null)
-        .titulo,
+      validarCampoOcupacao(
+        { codigo: '999999', titulo: '   ', exigeFormacaoProfissional: false },
+        existentes,
+        null,
+      ).titulo,
     ).toBeTruthy();
   });
 
@@ -60,7 +71,11 @@ describe('validarCampoOcupacao()', () => {
 
   it('aceita editar mantendo o próprio código', () => {
     const erros = validarCampoOcupacao(
-      { codigo: '411010', titulo: 'Assistente administrativo júnior', exigeFormacaoProfissional: true },
+      {
+        codigo: '411010',
+        titulo: 'Assistente administrativo júnior',
+        exigeFormacaoProfissional: true,
+      },
       existentes,
       '411010',
     );

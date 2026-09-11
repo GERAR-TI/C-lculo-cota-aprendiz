@@ -7,16 +7,16 @@ Create Date: 2026-09-11
 
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = "0001"
-down_revision: Union[str, None] = None
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = None
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 # Tabelas que carregam dado de tenant e precisam de isolamento por RLS.
 # `empresas` fica de fora: ela É o tenant, não referencia um.
@@ -62,9 +62,7 @@ def upgrade() -> None:
         sa.Column("preco_por_assento_centavos", sa.Integer, nullable=True),
         sa.Column("preco_por_uso_centavos", sa.Integer, nullable=True),
         sa.Column("limite_licencas", sa.Integer, nullable=True),
-        sa.CheckConstraint(
-            "modelo_precificacao IN ('per_seat', 'per_usage')", name="ck_planos_modelo_precificacao"
-        ),
+        sa.CheckConstraint("modelo_precificacao IN ('per_seat', 'per_usage')", name="ck_planos_modelo_precificacao"),
     )
 
     op.create_table(
@@ -78,9 +76,7 @@ def upgrade() -> None:
         sa.Column("status", sa.String(20), nullable=False, server_default="convidado"),
         sa.Column("criado_em", sa.DateTime(timezone=True), server_default=sa.text("now()")),
         sa.Column("ultimo_acesso_em", sa.DateTime(timezone=True), nullable=True),
-        sa.CheckConstraint(
-            "role IN ('platform_admin', 'empresa_admin', 'usuario')", name="ck_usuarios_role"
-        ),
+        sa.CheckConstraint("role IN ('platform_admin', 'empresa_admin', 'usuario')", name="ck_usuarios_role"),
         sa.CheckConstraint(
             "(role = 'platform_admin') = (empresa_id IS NULL)", name="ck_usuarios_platform_admin_sem_empresa"
         ),
@@ -95,9 +91,7 @@ def upgrade() -> None:
         sa.Column("inicio_em", sa.DateTime(timezone=True), server_default=sa.text("now()")),
         sa.Column("fim_em", sa.DateTime(timezone=True), nullable=True),
         sa.Column("ciclo_faturamento", sa.String(10), nullable=False, server_default="mensal"),
-        sa.CheckConstraint(
-            "status IN ('ativa', 'cancelada', 'trial', 'inadimplente')", name="ck_assinaturas_status"
-        ),
+        sa.CheckConstraint("status IN ('ativa', 'cancelada', 'trial', 'inadimplente')", name="ck_assinaturas_status"),
     )
     op.create_index("ix_assinaturas_empresa_id", "assinaturas", ["empresa_id"])
 

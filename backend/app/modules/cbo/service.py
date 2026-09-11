@@ -11,9 +11,7 @@ from app.shared.errors.exceptions import NaoEncontrado
 def listar_ocupacoes(sessao: Session, limite: int = 50, deslocamento: int = 0) -> tuple[int, list[CboOcupacao]]:
     total = sessao.execute(select(func.count()).select_from(CboOcupacao)).scalar_one()
     itens = list(
-        sessao.execute(
-            select(CboOcupacao).order_by(CboOcupacao.codigo).limit(limite).offset(deslocamento)
-        ).scalars()
+        sessao.execute(select(CboOcupacao).order_by(CboOcupacao.codigo).limit(limite).offset(deslocamento)).scalars()
     )
     return total, itens
 
@@ -25,9 +23,7 @@ def obter_ocupacao(sessao: Session, codigo: str) -> CboOcupacao:
     return ocupacao
 
 
-def upsert_ocupacao(
-    sessao: Session, codigo: str, dados: CboOcupacaoEscrever, editado_por: uuid.UUID
-) -> CboOcupacao:
+def upsert_ocupacao(sessao: Session, codigo: str, dados: CboOcupacaoEscrever, editado_por: uuid.UUID) -> CboOcupacao:
     ocupacao = sessao.get(CboOcupacao, codigo)
     if ocupacao is None:
         ocupacao = CboOcupacao(codigo=codigo)

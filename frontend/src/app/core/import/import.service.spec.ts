@@ -137,7 +137,12 @@ describe('ImportService', () => {
   });
 
   it('rejeita cabeçalho sem as colunas obrigatórias', async () => {
-    const r = await servico.importarPlanilha(planilha([['A', 'B'], ['1', '2']]));
+    const r = await servico.importarPlanilha(
+      planilha([
+        ['A', 'B'],
+        ['1', '2'],
+      ]),
+    );
     expect(r.grupos).toEqual([]);
     expect(r.erros[0]).toContain('Cabeçalho');
   });

@@ -3,7 +3,8 @@
     <mat-card-header>
       <mat-card-title>Resultado</mat-card-title>
       <mat-card-subtitle>
-        Calculado em {{ r.calculadoEm | date: "dd/MM/yyyy 'às' HH:mm" }} · base CBO de {{ cbo.geradoEm() }}
+        Calculado em {{ r.calculadoEm | date: "dd/MM/yyyy 'às' HH:mm" }} · base CBO de
+        {{ cbo.geradoEm() }}
       </mat-card-subtitle>
       <span class="espaco"></span>
       <mat-button-toggle-group
@@ -58,26 +59,28 @@
                 </tbody>
               </table>
             </div>
-            <p class="dica-filial">Clique numa linha para ver o detalhe do estabelecimento abaixo.</p>
+            <p class="dica-filial">
+              Clique numa linha para ver o detalhe do estabelecimento abaixo.
+            </p>
           </div>
           <h3 class="titulo-filial">{{ r.cnpj || 'Estabelecimento' }}</h3>
         }
       }
       <div class="cartoes-resumo" data-ajuda="cartoes">
         <div class="tile">
-          <span class="valor">{{ r.base | number: '1.0-0':'pt-BR' }}</span>
+          <span class="valor">{{ r.base | number: '1.0-0' : 'pt-BR' }}</span>
           <span class="rotulo">na base de cálculo</span>
         </div>
         <div class="tile">
-          <span class="valor">{{ r.minimo | number: '1.0-0':'pt-BR' }}</span>
+          <span class="valor">{{ r.minimo | number: '1.0-0' : 'pt-BR' }}</span>
           <span class="rotulo">cota mínima (5%)</span>
         </div>
         <div class="tile">
-          <span class="valor">{{ r.maximo | number: '1.0-0':'pt-BR' }}</span>
+          <span class="valor">{{ r.maximo | number: '1.0-0' : 'pt-BR' }}</span>
           <span class="rotulo">cota máxima (15%)</span>
         </div>
         <div class="tile">
-          <span class="valor">{{ r.aprendizesAtuais | number: '1.0-0':'pt-BR' }}</span>
+          <span class="valor">{{ r.aprendizesAtuais | number: '1.0-0' : 'pt-BR' }}</span>
           <span class="rotulo">aprendizes atuais</span>
         </div>
         <div
@@ -87,13 +90,17 @@
           [class.alerta]="r.excedente > 0"
         >
           @if (r.excedente > 0) {
-            <span class="valor"><mat-icon>warning</mat-icon>{{ r.excedente | number: '1.0-0':'pt-BR' }}</span>
+            <span class="valor"
+              ><mat-icon>warning</mat-icon>{{ r.excedente | number: '1.0-0' : 'pt-BR' }}</span
+            >
             <span class="rotulo">aprendizes ACIMA da cota máxima de 15%</span>
           } @else if (!r.obrigada) {
             <span class="valor"><mat-icon>check_circle</mat-icon>Isenta</span>
             <span class="rotulo">menos de 7 funcionários na base — contratação facultativa</span>
           } @else if (r.deficit > 0) {
-            <span class="valor"><mat-icon>error</mat-icon>{{ r.deficit | number: '1.0-0':'pt-BR' }}</span>
+            <span class="valor"
+              ><mat-icon>error</mat-icon>{{ r.deficit | number: '1.0-0' : 'pt-BR' }}</span
+            >
             <span class="rotulo">aprendizes a contratar</span>
           } @else {
             <span class="valor"><mat-icon>check_circle</mat-icon>OK</span>
@@ -114,15 +121,25 @@
       <div [hidden]="visao() !== 'geral'">
         <div class="graficos" data-ajuda="graficos">
           <figure>
-            <figcaption>Composição do quadro informado ({{ r.totalPessoas }} funcionários)</figcaption>
+            <figcaption>
+              Composição do quadro informado ({{ r.totalPessoas }} funcionários)
+            </figcaption>
             <div class="area-grafico">
-              <canvas #graficoComposicao role="img" aria-label="Gráfico de rosca com a composição do quadro"></canvas>
+              <canvas
+                #graficoComposicao
+                role="img"
+                aria-label="Gráfico de rosca com a composição do quadro"
+              ></canvas>
             </div>
           </figure>
           <figure>
             <figcaption>Cota exigida × aprendizes atuais</figcaption>
             <div class="area-grafico">
-              <canvas #graficoCota role="img" aria-label="Gráfico de barras comparando cota mínima, máxima e aprendizes atuais"></canvas>
+              <canvas
+                #graficoCota
+                role="img"
+                aria-label="Gráfico de barras comparando cota mínima, máxima e aprendizes atuais"
+              ></canvas>
             </div>
           </figure>
         </div>
@@ -156,7 +173,11 @@
             <ng-container matColumnDef="situacao">
               <th mat-header-cell *matHeaderCellDef>Entra na base?</th>
               <td mat-cell *matCellDef="let item">
-                <span class="etiqueta" [class.sim]="item.entraNaBase" [class.nao]="!item.entraNaBase">
+                <span
+                  class="etiqueta"
+                  [class.sim]="item.entraNaBase"
+                  [class.nao]="!item.entraNaBase"
+                >
                   {{ item.entraNaBase ? 'Sim' : 'Não' }}
                 </span>
                 <span class="motivo">{{ item.motivo }}</span>
@@ -183,7 +204,8 @@
                       (item.podeExcluirManualmente
                         ? 'Excluir manualmente (CBO exige formação profissional)'
                         : 'Incluir manualmente (CBO não exige formação profissional)') +
-                      ' — CBO ' + item.codigo
+                      ' — CBO ' +
+                      item.codigo
                     "
                   ></mat-slide-toggle>
                 }
@@ -193,8 +215,14 @@
                   [href]="cbo.linkFicha(item.codigo)"
                   target="_blank"
                   rel="noopener"
-                  [matTooltip]="'Conferir na busca oficial do MTE — digite o código da família ' + cbo.descricaoFicha(item.codigo)"
-                  [attr.aria-label]="'Abrir a busca oficial da CBO no MTE para conferir a família ' + cbo.descricaoFicha(item.codigo)"
+                  [matTooltip]="
+                    'Conferir na busca oficial do MTE — digite o código da família ' +
+                    cbo.descricaoFicha(item.codigo)
+                  "
+                  [attr.aria-label]="
+                    'Abrir a busca oficial da CBO no MTE para conferir a família ' +
+                    cbo.descricaoFicha(item.codigo)
+                  "
                 >
                   <mat-icon>open_in_new</mat-icon>
                 </a>
@@ -202,13 +230,21 @@
             </ng-container>
 
             <tr mat-header-row *matHeaderRowDef="colunas"></tr>
-            <tr mat-row *matRowDef="let linha; columns: colunas" [class.linha-excluida]="!linha.entraNaBase"></tr>
+            <tr
+              mat-row
+              *matRowDef="let linha; columns: colunas"
+              [class.linha-excluida]="!linha.entraNaBase"
+            ></tr>
           </table>
         </div>
       }
 
       <div class="exportar" data-ajuda="exportar">
-        <span>Baixar relatório{{ (estado.resultados()?.length ?? 0) > 1 ? ' (todos os estabelecimentos)' : '' }}:</span>
+        <span
+          >Baixar relatório{{
+            (estado.resultados()?.length ?? 0) > 1 ? ' (todos os estabelecimentos)' : ''
+          }}:</span
+        >
         <button matButton="outlined" (click)="exportador.baixarCsv(estado.resultados()!)">
           <mat-icon>description</mat-icon>
           CSV
@@ -237,16 +273,17 @@
       <div class="avisos">
         <p>
           <mat-icon inline>info</mat-icon>
-          Estimativa baseada na CLT art. 429 e no Decreto 9.579/2018 (art. 52): a base considera as funções
-          que demandam formação profissional segundo a CBO, excluindo funções de nível técnico/superior e
-          cargos de direção ou gerência. Não substitui orientação jurídica ou da fiscalização do trabalho.
+          Estimativa baseada na CLT art. 429 e no Decreto 9.579/2018 (art. 52): a base considera as
+          funções que demandam formação profissional segundo a CBO, excluindo funções de nível
+          técnico/superior e cargos de direção ou gerência. Não substitui orientação jurídica ou da
+          fiscalização do trabalho.
         </p>
         <p>
           <mat-icon inline>info</mat-icon>
-          A obrigação só existe quando o estabelecimento tem 7 ou mais funcionários em funções que entram
-          na base; com menos, a contratação é facultativa. Microempresas, empresas de pequeno porte e
-          entidades sem fins lucrativos de formação profissional também são dispensadas. O cálculo é feito
-          por estabelecimento (CNPJ).
+          A obrigação só existe quando o estabelecimento tem 7 ou mais funcionários em funções que
+          entram na base; com menos, a contratação é facultativa. Microempresas, empresas de pequeno
+          porte e entidades sem fins lucrativos de formação profissional também são dispensadas. O
+          cálculo é feito por estabelecimento (CNPJ).
         </p>
       </div>
     </mat-card-content>

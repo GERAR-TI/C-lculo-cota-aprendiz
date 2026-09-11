@@ -15,9 +15,7 @@ _Sessao = Annotated[Session, Depends(sessao_com_tenant)]
 
 
 @router.get("", response_model=CboOcupacaoLista)
-def listar_ocupacoes(
-    sessao: _Sessao, limite: int = 50, deslocamento: int = 0
-) -> CboOcupacaoLista:
+def listar_ocupacoes(sessao: _Sessao, limite: int = 50, deslocamento: int = 0) -> CboOcupacaoLista:
     total, itens = service.listar_ocupacoes(sessao, limite, deslocamento)
     return CboOcupacaoLista(total=total, itens=[CboOcupacaoResposta.model_validate(i) for i in itens])
 

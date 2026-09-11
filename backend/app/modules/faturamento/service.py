@@ -17,9 +17,7 @@ def registrar_calculo_executado(sessao: Session, empresa_id: uuid.UUID, usuario_
     return evento
 
 
-def agregar_uso_periodo(
-    sessao: Session, empresa_id: uuid.UUID, inicio: datetime, fim: datetime
-) -> AgregacaoUsoPeriodo:
+def agregar_uso_periodo(sessao: Session, empresa_id: uuid.UUID, inicio: datetime, fim: datetime) -> AgregacaoUsoPeriodo:
     total = sessao.execute(
         select(func.coalesce(func.sum(EventoUso.quantidade), 0)).where(
             EventoUso.empresa_id == empresa_id,

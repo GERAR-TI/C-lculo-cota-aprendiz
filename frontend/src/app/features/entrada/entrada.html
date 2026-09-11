@@ -2,8 +2,8 @@
   <mat-card-header>
     <mat-card-title>Quadro de funcionários</mat-card-title>
     <mat-card-subtitle>
-      Informe os funcionários por CBO e vínculo — pelo formulário ou importando uma planilha.
-      Tem filiais? A cota é apurada por estabelecimento (CNPJ).
+      Informe os funcionários por CBO e vínculo — pelo formulário ou importando uma planilha. Tem
+      filiais? A cota é apurada por estabelecimento (CNPJ).
     </mat-card-subtitle>
   </mat-card-header>
 
@@ -93,7 +93,13 @@
                       subscriptSizing="dynamic"
                     >
                       <mat-label>Qtd.</mat-label>
-                      <input matInput type="number" min="1" step="1" [(ngModel)]="linha.quantidade" />
+                      <input
+                        matInput
+                        type="number"
+                        min="1"
+                        step="1"
+                        [(ngModel)]="linha.quantidade"
+                      />
                     </mat-form-field>
 
                     <button
@@ -137,10 +143,16 @@
             <mat-icon class="icone-upload">upload_file</mat-icon>
             <p>Arraste um arquivo <strong>.csv</strong> ou <strong>.xlsx</strong> aqui, ou</p>
             <button matButton="outlined" (click)="seletor.click()">Escolher arquivo</button>
-            <input #seletor type="file" accept=".csv,.xlsx,.xls" hidden (change)="aoEscolherArquivo($event)" />
+            <input
+              #seletor
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              hidden
+              (change)="aoEscolherArquivo($event)"
+            />
             <p class="dica">
-              Tipos aceitos: {{ rotulosTipos }}.
-              Uma coluna <code>CNPJ</code> opcional separa matriz e filiais.
+              Tipos aceitos: {{ rotulosTipos }}. Uma coluna <code>CNPJ</code> opcional separa matriz
+              e filiais.
             </p>
 
             <div class="modelos" data-ajuda="modelos">
@@ -148,11 +160,21 @@
                 <span class="descricao">
                   Modelo por quantidade — <code>CNPJ;CBO;TIPO;QUANTIDADE</code>
                 </span>
-                <a matButton="outlined" class="botao-modelo" href="modelos/modelo-quantidade.csv" download>
+                <a
+                  matButton="outlined"
+                  class="botao-modelo"
+                  href="modelos/modelo-quantidade.csv"
+                  download
+                >
                   <mat-icon>download</mat-icon>
                   CSV
                 </a>
-                <a matButton="outlined" class="botao-modelo" href="modelos/modelo-quantidade.xlsx" download>
+                <a
+                  matButton="outlined"
+                  class="botao-modelo"
+                  href="modelos/modelo-quantidade.xlsx"
+                  download
+                >
                   <mat-icon>download</mat-icon>
                   XLSX
                 </a>
@@ -161,11 +183,21 @@
                 <span class="descricao">
                   Modelo por nome (1 funcionário por linha) — <code>CNPJ;NOME;CBO;TIPO</code>
                 </span>
-                <a matButton="outlined" class="botao-modelo" href="modelos/modelo-nome.csv" download>
+                <a
+                  matButton="outlined"
+                  class="botao-modelo"
+                  href="modelos/modelo-nome.csv"
+                  download
+                >
                   <mat-icon>download</mat-icon>
                   CSV
                 </a>
-                <a matButton="outlined" class="botao-modelo" href="modelos/modelo-nome.xlsx" download>
+                <a
+                  matButton="outlined"
+                  class="botao-modelo"
+                  href="modelos/modelo-nome.xlsx"
+                  download
+                >
                   <mat-icon>download</mat-icon>
                   XLSX
                 </a>
@@ -180,10 +212,11 @@
           @if (importacao(); as imp) {
             <div class="resumo-importacao">
               <p>
-                <strong>{{ linhasImportadas() }}</strong> linha(s) válida(s)
-                ({{ pessoasImportadas() }} funcionário(s),
-                {{ imp.grupos.length }} estabelecimento(s),
-                formato {{ imp.formato === 'agregado' ? 'agregado' : 'lista de funcionários' }}).
+                <strong>{{ linhasImportadas() }}</strong> linha(s) válida(s) ({{
+                  pessoasImportadas()
+                }}
+                funcionário(s), {{ imp.grupos.length }} estabelecimento(s), formato
+                {{ imp.formato === 'agregado' ? 'agregado' : 'lista de funcionários' }}).
                 @if (imp.grupos.length > 0) {
                   O formulário foi atualizado com esses dados.
                 }

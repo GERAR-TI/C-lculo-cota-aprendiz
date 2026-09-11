@@ -21,7 +21,11 @@ export function fatiasComposicao(resultado: ResultadoCalculo): SerieGrafico[] {
     { rotulo: 'Afastados pelo INSS', valor: c.afastadosInss, corVar: '--viz-afastados-inss' },
     { rotulo: 'Aprendizes atuais', valor: c.aprendizes, corVar: '--viz-aprendizes' },
     { rotulo: 'Estagiários', valor: c.estagiarios, corVar: '--viz-estagiarios' },
-    { rotulo: 'Excluídos manualmente', valor: c.excluidosManualmente, corVar: '--viz-excluidos-manual' },
+    {
+      rotulo: 'Excluídos manualmente',
+      valor: c.excluidosManualmente,
+      corVar: '--viz-excluidos-manual',
+    },
     { rotulo: 'Terceirizados', valor: c.terceirizados, corVar: '--viz-terceirizados' },
     { rotulo: 'Trabalho temporário', valor: c.temporarios, corVar: '--viz-temporarios' },
   ].filter((f) => f.valor > 0);

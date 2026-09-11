@@ -1,7 +1,14 @@
 import type { ChartConfiguration } from 'chart.js';
 import { PALETA_RELATORIO, barrasCota, fatiasComposicao } from '../graficos/graficos';
 import { ResultadoCalculo } from '../modelos/modelos';
-import { BARRAS_PX, FONTE, GraficosRelatorio, ROSCA_PX, TINTA, TINTA_FORTE } from './export.constantes';
+import {
+  BARRAS_PX,
+  FONTE,
+  GraficosRelatorio,
+  ROSCA_PX,
+  TINTA,
+  TINTA_FORTE,
+} from './export.constantes';
 
 /**
  * Renderiza os gráficos do estabelecimento como PNG, fora da tela. Os

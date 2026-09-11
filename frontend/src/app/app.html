@@ -1,5 +1,10 @@
 <mat-toolbar class="topo">
-  <a href="https://gerar.org.br/projeto/aprendiz-gerar/" target="_blank" rel="noopener" class="link-logo">
+  <a
+    href="https://gerar.org.br/projeto/aprendiz-gerar/"
+    target="_blank"
+    rel="noopener"
+    class="link-logo"
+  >
     <img class="logo" src="marca/logo-fonte-branca.png" alt="Aprendiz Gerar" />
   </a>
   <span class="titulo">Calculadora de Cota de Aprendizagem</span>
@@ -19,9 +24,13 @@
     @if (menuBaseCboAberto()) {
       <div class="painel-base-cbo" (click)="$event.stopPropagation()">
         <div class="info-base-cbo">
-          <span class="rotulo-base">{{ cbo.customizada() ? 'Base customizada' : 'Base padrão do site' }}</span>
+          <span class="rotulo-base">{{
+            cbo.customizada() ? 'Base customizada' : 'Base padrão do site'
+          }}</span>
           @if (cbo.carregada()) {
-            <span class="detalhe-base">{{ cbo.totalOcupacoes() }} ocupações · {{ cbo.geradoEm() }}</span>
+            <span class="detalhe-base"
+              >{{ cbo.totalOcupacoes() }} ocupações · {{ cbo.geradoEm() }}</span
+            >
           }
         </div>
         <button matButton (click)="baseCbo.baixarJson(); menuBaseCboAberto.set(false)">
@@ -78,8 +87,8 @@
 <footer data-ajuda="rodape">
   @if (cbo.carregada()) {
     <span>
-      Base CBO: {{ cbo.totalOcupacoes() }} ocupações · atualizada em {{ cbo.geradoEm() }} ·
-      fonte: {{ cbo.fonte() }}
+      Base CBO: {{ cbo.totalOcupacoes() }} ocupações · atualizada em {{ cbo.geradoEm() }} · fonte:
+      {{ cbo.fonte() }}
     </span>
   }
 </footer>

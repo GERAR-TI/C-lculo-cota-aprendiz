@@ -36,9 +36,6 @@ def listar_eventos(sessao: Session, limite: int = 50, deslocamento: int = 0) -> 
     # atual (platform_admin enxerga tudo via policy, ver migração inicial).
     return list(
         sessao.execute(
-            select(AuditoriaEvento)
-            .order_by(AuditoriaEvento.ocorrido_em.desc())
-            .limit(limite)
-            .offset(deslocamento)
+            select(AuditoriaEvento).order_by(AuditoriaEvento.ocorrido_em.desc()).limit(limite).offset(deslocamento)
         ).scalars()
     )

@@ -1,0 +1,372 @@
+# Pipeline GitLab CI/CD — ver .claude/docs/gitlab-pipeline.md para o desenho
+# completo e .claude/docs/gitlab-prerequisitos.md para a configuração de
+# GitLab que este arquivo pressupõe (branches protegidas, OIDC AWS, variáveis).
+#
+# Estado atual (ver nota no topo de gitlab-pipeline.md): só existe o
+# ambiente `homolog` (infra/environments/homolog) — não há ainda branch
+# `homolog` separada nem ambiente `prod`. Todo o fluxo de deploy roda a
+# partir de `main`, contra o único ambiente que existe hoje. `switch-traffic`
+# e `cleanup-old-infra` são placeholders: a troca blue/green descrita no doc
+# não está implementada nos módulos OpenTofu ainda (isso é trabalho de infra,
+# não de pipeline) — quando `plan-infra` detecta uma mudança estrutural
+# (`# forces replacement`), esses estágios avisam em vez de fingir agir.
+
+stages:
+  - validate
+  - test
+  - security
+  - detect
+  - plan-infra
+  - apply-infra
+  - integration-test
+  - deploy-app
+  - smoke-test
+  - switch-traffic
+  - cleanup-old-infra
+
+variables:
+  AWS_REGION: sa-east-1
+  TF_STATE_KEY: "cota-aprendiz/homolog/terraform.tfstate"
+
+.regras_main: &regras_main
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+
+# validate/test/security rodam nos dois momentos (MR e pós-merge) — ver
+# gitlab-pipeline.md, seção "MR vs. merge efetivo".
+.regras_mr_ou_main: &regras_mr_ou_main
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+
+.aws_oidc: &aws_oidc
+  id_tokens:
+    AWS_ID_TOKEN:
+      aud: https://sts.amazonaws.com
+  before_script:
+    - export AWS_WEB_IDENTITY_TOKEN_FILE="$(pwd)/aws_web_identity_token.jwt"
+    - echo "$AWS_ID_TOKEN" > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+    - export AWS_ROLE_ARN="$AWS_ROLE_ARN_HOMOLOG"
+
+# ---------------------------------------------------------------- validate
+
+validate:frontend:
+  stage: validate
+  image: node:22
+  <<: *regras_mr_ou_main
+  script:
+    - cd frontend
+    - npm ci
+    - npx prettier --check "src/**/*.{ts,html,scss}"
+    - npx tsc --noEmit -p tsconfig.json
+
+validate:backend:
+  stage: validate
+  image: python:3.12-slim
+  <<: *regras_mr_ou_main
+  script:
+    - cd backend
+    - pip install -q -r requirements-dev.txt
+    - ruff check .
+    - ruff format --check .
+
+validate:infra:
+  stage: validate
+  image: ghcr.io/opentofu/opentofu:1.8
+  <<: *regras_mr_ou_main
+  script:
+    - tofu fmt -recursive -check -diff infra/
+    - cd infra/environments/homolog && tofu init -backend=false && tofu validate
+
+# ------------------------------------------------------------------- test
+
+test:frontend:
+  stage: test
+  image: node:22
+  <<: *regras_mr_ou_main
+  variables:
+    CI: "true"
+  script:
+    - cd frontend
+    - npm ci
+    - npx ng test
+
+test:backend:
+  stage: test
+  image: python:3.12-slim
+  <<: *regras_mr_ou_main
+  services:
+    - name: postgres:16
+      alias: postgres
+  variables:
+    POSTGRES_DB: cota_aprendiz
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    COTA_MIGRATIONS_DATABASE_URL: "postgresql+psycopg://postgres:postgres@postgres:5432/cota_aprendiz"
+    COTA_DATABASE_URL: "postgresql+psycopg://app_user:app_user@postgres:5432/cota_aprendiz"
+  script:
+    - apt-get update -qq && apt-get install -y -qq postgresql-client > /dev/null
+    - cd backend
+    - pip install -q -r requirements-dev.txt
+    - PGPASSWORD=postgres psql -h postgres -U postgres -d cota_aprendiz -f docker/init-db.sql
+    - alembic upgrade head
+    - pytest -v
+
+# --------------------------------------------------------------- security
+
+security:secrets:
+  stage: security
+  image: zricethezav/gitleaks:latest
+  <<: *regras_mr_ou_main
+  script:
+    - gitleaks detect --source . --log-opts="--all" --exit-code 1
+
+security:dependencias:
+  stage: security
+  image: python:3.12-slim
+  <<: *regras_mr_ou_main
+  script:
+    - pip install -q pip-audit
+    - pip-audit -r backend/requirements.txt -r backend/requirements-local.txt
+    - cd frontend && npm audit --omit=dev --audit-level=high
+
+security:sast-backend:
+  stage: security
+  image: python:3.12-slim
+  <<: *regras_mr_ou_main
+  script:
+    - pip install -q bandit
+    - bandit -r backend/app backend/worker -ll
+
+# --------------------------------------------------------------- detect
+
+detect:
+  stage: detect
+  image: alpine/git
+  <<: *regras_main
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - |
+      if [ -z "$CI_COMMIT_BEFORE_SHA" ] || [ "$CI_COMMIT_BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+        echo "Primeira execução nesta branch — considera tudo alterado."
+        echo "INFRA_CHANGED=true" > detect.env
+        echo "APP_CHANGED=true" >> detect.env
+      else
+        MUDOU_INFRA=$(git diff --name-only "$CI_COMMIT_BEFORE_SHA" "$CI_COMMIT_SHA" -- infra/ | wc -l)
+        MUDOU_APP=$(git diff --name-only "$CI_COMMIT_BEFORE_SHA" "$CI_COMMIT_SHA" -- frontend/ backend/ | wc -l)
+        echo "INFRA_CHANGED=$([ "$MUDOU_INFRA" -gt 0 ] && echo true || echo false)" > detect.env
+        echo "APP_CHANGED=$([ "$MUDOU_APP" -gt 0 ] && echo true || echo false)" >> detect.env
+      fi
+      cat detect.env
+  artifacts:
+    reports:
+      dotenv: detect.env
+
+# ------------------------------------------------------------- plan-infra
+
+plan-infra:
+  stage: plan-infra
+  image: ghcr.io/opentofu/opentofu:1.8
+  id_tokens:
+    AWS_ID_TOKEN:
+      aud: https://sts.amazonaws.com
+  before_script:
+    - export AWS_WEB_IDENTITY_TOKEN_FILE="$(pwd)/aws_web_identity_token.jwt"
+    - echo "$AWS_ID_TOKEN" > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+    - export AWS_ROLE_ARN="$AWS_ROLE_ARN_HOMOLOG"
+  needs:
+    - job: detect
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - |
+      if [ "$INFRA_CHANGED" != "true" ]; then
+        echo "infra/ não mudou — nada a planejar."
+        echo "INFRA_FORCES_REPLACEMENT=false" > plan.env
+        exit 0
+      fi
+    - cd infra/environments/homolog
+    - tofu init -backend-config="bucket=$TF_STATE_BUCKET_HOMOLOG" -backend-config="key=$TF_STATE_KEY" -backend-config="region=$AWS_REGION"
+    - tofu plan -out=plano.tfplan | tee plan_output.txt
+    - |
+      if grep -q "# forces replacement" plan_output.txt; then
+        echo "INFRA_FORCES_REPLACEMENT=true" > ../../../plan.env
+      else
+        echo "INFRA_FORCES_REPLACEMENT=false" > ../../../plan.env
+      fi
+  artifacts:
+    paths:
+      - infra/environments/homolog/plano.tfplan
+    reports:
+      dotenv: plan.env
+
+# ------------------------------------------------------------ apply-infra
+
+apply-infra:
+  stage: apply-infra
+  image: ghcr.io/opentofu/opentofu:1.8
+  <<: *aws_oidc
+  needs:
+    - job: detect
+      artifacts: true
+    - job: plan-infra
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+      when: manual # infra aplica só sob clique humano — ver contexto no topo deste arquivo
+      allow_failure: false
+  script:
+    - |
+      if [ "$INFRA_CHANGED" != "true" ]; then
+        echo "infra/ não mudou — nada a aplicar."
+        exit 0
+      fi
+    - cd infra/environments/homolog
+    - tofu init -backend-config="bucket=$TF_STATE_BUCKET_HOMOLOG" -backend-config="key=$TF_STATE_KEY" -backend-config="region=$AWS_REGION"
+    - tofu apply -auto-approve plano.tfplan
+    - |
+      {
+        echo "API_ENDPOINT=$(tofu output -raw api_endpoint)"
+        echo "AURORA_CLUSTER_ARN=$(tofu output -raw aurora_cluster_arn)"
+        echo "AURORA_SECRET_ARN=$(tofu output -raw aurora_secret_arn)"
+        echo "DATABASE_NAME=$(tofu output -raw database_name)"
+      } > ../../../infra_outputs.env
+  artifacts:
+    reports:
+      dotenv: infra_outputs.env
+
+# -------------------------------------------------------- integration-test
+
+integration-test:
+  stage: integration-test
+  image: amazon/aws-cli:2.17.62
+  <<: *aws_oidc
+  needs:
+    - job: detect
+      artifacts: true
+    - job: apply-infra
+      artifacts: true
+      optional: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - |
+      if [ "$INFRA_CHANGED" != "true" ]; then
+        echo "infra/ não mudou nesta execução — pulando validação contra Aurora."
+        exit 0
+      fi
+      if [ -z "$AURORA_CLUSTER_ARN" ]; then
+        echo "AVISO: apply-infra não rodou (gate manual pendente?) — sem outputs pra validar. Pulando."
+        exit 0
+      fi
+    - echo "Checagem mínima de conectividade via Data API (SELECT 1) — suíte completa de RLS roda localmente contra Postgres (ver backend/tests/integration), ainda não portada para Data API em CI."
+    - >
+      aws rds-data execute-statement --resource-arn "$AURORA_CLUSTER_ARN" --secret-arn "$AURORA_SECRET_ARN"
+      --database "$DATABASE_NAME" --sql "SELECT 1" --region "$AWS_REGION"
+
+# ------------------------------------------------------------- deploy-app
+
+deploy-app:frontend:
+  stage: deploy-app
+  image: node:22
+  needs:
+    - job: detect
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - |
+      if [ "$APP_CHANGED" != "true" ]; then
+        echo "frontend/ e backend/ não mudaram — nada a implantar."
+        exit 0
+      fi
+    - cd frontend
+    - npm ci
+    - npm run build
+    - npx wrangler pages deploy dist/cota-aprendiz/browser --project-name=cota-aprendiz
+
+deploy-app:backend:
+  stage: deploy-app
+  image: python:3.12-slim
+  <<: *aws_oidc
+  needs:
+    - job: detect
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - |
+      if [ "$APP_CHANGED" != "true" ]; then
+        echo "frontend/ e backend/ não mudaram — nada a implantar."
+        exit 0
+      fi
+    - apt-get update -qq && apt-get install -y -qq zip unzip curl > /dev/null
+    - curl -sL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip && unzip -q awscliv2.zip && ./aws/install
+    - cd backend
+    - pip install -q -r requirements.txt -t build/package --upgrade
+    - rm -rf build/package/boto3* build/package/botocore* build/package/s3transfer*
+    - cp -r app worker build/package/
+    - (cd build/package && zip -rq ../lambda.zip .)
+    - aws lambda update-function-code --function-name cota-aprendiz-homolog-api --zip-file fileb://build/lambda.zip --region "$AWS_REGION"
+    - aws lambda update-function-code --function-name cota-aprendiz-homolog-worker --zip-file fileb://build/lambda.zip --region "$AWS_REGION"
+
+# ------------------------------------------------------------- smoke-test
+
+smoke-test:
+  stage: smoke-test
+  image: alpine/curl
+  needs:
+    - job: apply-infra
+      artifacts: true
+      optional: true
+    - job: deploy-app:backend
+      optional: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - |
+      if [ -z "$API_ENDPOINT" ]; then
+        echo "AVISO: API_ENDPOINT não disponível nesta execução (infra não mudou) — smoke-test pulado."
+        exit 0
+      fi
+    - curl -sf "${API_ENDPOINT}health" | grep -q '"status":"ok"'
+
+# ---------------------------------------------------- switch-traffic (TODO)
+
+switch-traffic:
+  stage: switch-traffic
+  image: alpine
+  needs:
+    - job: plan-infra
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+      when: manual
+      allow_failure: true
+  script:
+    - |
+      if [ "$INFRA_FORCES_REPLACEMENT" = "true" ]; then
+        echo "AVISO: plan-infra detectou mudança estrutural (# forces replacement)."
+        echo "A troca blue/green descrita em gitlab-pipeline.md NÃO está automatizada"
+        echo "ainda — os módulos OpenTofu atuais aplicam in-place. Intervenção manual"
+        echo "necessária antes de confiar no resultado. Ver .claude/docs/gitlab-pipeline.md."
+        exit 1
+      fi
+      echo "Sem mudança estrutural — nada a fazer aqui."
+
+# ------------------------------------------------- cleanup-old-infra (TODO)
+
+cleanup-old-infra:
+  stage: cleanup-old-infra
+  image: alpine
+  needs:
+    - job: switch-traffic
+      optional: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+      when: manual
+      allow_failure: true
+  script:
+    - echo "Placeholder — sem infra duplicada (blue/green não implementado), nada a limpar."

@@ -46,7 +46,9 @@ export async function baixarCboXlsx(base: BaseCbo): Promise<void> {
   XLSX.utils.book_append_sheet(pasta, aba, 'Base CBO');
   const buffer = XLSX.write(pasta, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
   baixarCbo(
-    new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
     'xlsx',
   );
 }

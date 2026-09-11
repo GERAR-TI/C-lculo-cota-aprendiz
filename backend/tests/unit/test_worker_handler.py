@@ -5,9 +5,7 @@ from worker import handler as handler_module
 
 def test_roteia_mensagem_para_processador_correto(monkeypatch) -> None:
     chamadas = []
-    monkeypatch.setitem(
-        handler_module._PROCESSADORES, "usuario.convidado", lambda dados: chamadas.append(dados)
-    )
+    monkeypatch.setitem(handler_module._PROCESSADORES, "usuario.convidado", lambda dados: chamadas.append(dados))
 
     evento = {
         "Records": [

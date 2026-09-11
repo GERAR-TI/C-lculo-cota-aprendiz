@@ -11,16 +11,10 @@ from app.db.base import Base
 class AuditoriaEvento(Base):
     __tablename__ = "auditoria_eventos"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid())
     # NULL cobre ações de platform_admin sem empresa associada.
-    tenant_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("empresas.id"), nullable=True
-    )
-    usuario_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("usuarios.id"), nullable=False
-    )
+    tenant_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("empresas.id"), nullable=True)
+    usuario_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("usuarios.id"), nullable=False)
     acao: Mapped[str] = mapped_column(String(100), nullable=False)
     entidade_tipo: Mapped[str] = mapped_column(String(50), nullable=False)
     entidade_id: Mapped[str] = mapped_column(String(255), nullable=False)

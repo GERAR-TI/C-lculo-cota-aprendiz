@@ -78,8 +78,12 @@ export class ImportService {
     const cabecalho = semVazias[0].map((c) => this.normalizarTexto(c));
     const colCbo = cabecalho.findIndex((c) => c === 'cbo' || c.startsWith('cbo '));
     const colTipo = cabecalho.findIndex((c) => c === 'tipo' || c === 'vinculo');
-    const colQuantidade = cabecalho.findIndex((c) => c === 'quantidade' || c === 'qtd' || c === 'qtde');
-    const colCnpj = cabecalho.findIndex((c) => c === 'cnpj' || c === 'estabelecimento' || c === 'filial');
+    const colQuantidade = cabecalho.findIndex(
+      (c) => c === 'quantidade' || c === 'qtd' || c === 'qtde',
+    );
+    const colCnpj = cabecalho.findIndex(
+      (c) => c === 'cnpj' || c === 'estabelecimento' || c === 'filial',
+    );
     if (colCbo < 0 || colTipo < 0) {
       return {
         grupos: [],
@@ -102,7 +106,9 @@ export class ImportService {
       const cnpj = colCnpj >= 0 ? this.normalizarCnpj(valores[colCnpj] ?? '') : '';
 
       if (codigo.length !== 6) {
-        erros.push(`Linha ${numeroLinha}: CBO "${valores[colCbo]}" inválido (esperados 6 dígitos).`);
+        erros.push(
+          `Linha ${numeroLinha}: CBO "${valores[colCbo]}" inválido (esperados 6 dígitos).`,
+        );
         return;
       }
       if (!this.cbo.existe(codigo)) {
@@ -139,10 +145,6 @@ export class ImportService {
 
   /** minúsculas, sem acentos */
   private normalizarTexto(texto: string): string {
-    return texto
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .trim();
+    return texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
   }
 }

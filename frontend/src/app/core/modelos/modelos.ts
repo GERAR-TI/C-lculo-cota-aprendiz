@@ -1,10 +1,5 @@
 export type TipoVinculo =
-  | 'CLT'
-  | 'ESTAGIARIO'
-  | 'APRENDIZ'
-  | 'AFASTADO_INSS'
-  | 'TERCEIRIZADO'
-  | 'TEMPORARIO';
+  'CLT' | 'ESTAGIARIO' | 'APRENDIZ' | 'AFASTADO_INSS' | 'TERCEIRIZADO' | 'TEMPORARIO';
 
 export const TIPOS: { valor: TipoVinculo; rotulo: string }[] = [
   { valor: 'CLT', rotulo: 'CLT' },
@@ -25,8 +20,7 @@ export const VINCULOS_FORA_DA_BASE: Partial<Record<TipoVinculo, string>> = {
   ESTAGIARIO: 'Estagiário não é empregado (Lei 11.788/2008)',
   AFASTADO_INSS: 'Afastado pelo INSS — não compõe a base de cálculo',
   TERCEIRIZADO: 'Terceirizado — empregado da prestadora, não do tomador',
-  TEMPORARIO:
-    'Trabalho temporário — vínculo com a empresa de trabalho temporário (Lei 6.019/1974)',
+  TEMPORARIO: 'Trabalho temporário — vínculo com a empresa de trabalho temporário (Lei 6.019/1974)',
 };
 
 export interface Ocupacao {
