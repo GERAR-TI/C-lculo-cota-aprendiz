@@ -6,6 +6,9 @@ dist/
 # Python
 __pycache__/
 *.pyc
+.venv/
+backend/.env
+.pytest_cache/
 
 # OpenTofu / Terraform
 .terraform/
