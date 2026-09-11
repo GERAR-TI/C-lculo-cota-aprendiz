@@ -24,3 +24,16 @@ infra/environments/*/.terraform.lock.hcl
 .DS_Store
 Thumbs.db
 docs
+
+# .claude/ é ignorado por padrão no ~/.gitignore_global do usuário — este
+# projeto versiona a pasta de propósito (docs de convenção compartilhadas em
+# .claude/docs/), então negamos a regra global aqui. settings.local.json
+# continua de fora — é de fato local (override pessoal, não de time).
+!.claude/
+!.claude/**
+.claude/settings.local.json
+
+# graphify-out/ (grafo de conhecimento do graphify) não é versionado — é
+# gerado localmente sob demanda. Ver instrução em .claude/CLAUDE.md pra
+# recriar quando ausente.
+graphify-out/
